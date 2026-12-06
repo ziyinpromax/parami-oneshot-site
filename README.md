@@ -8,7 +8,7 @@ purpose so his phone doesn't get heavy/slow.
 
 - Logo: USER-SUPPLIED (`assets/logo.jpg`, from
   `~/workspace/user/files/1000129288_3_oxz6.png`) — never redrawn.
-- Version: v1.0.0 (matches the APK).
+- Version: v1.0.9 (matches the APK).
 - NOT deployed yet — needs his repo choice (GitHub Pages).
 
 ## Files
