@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="One Shot">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>One Shot Browser — Browser + Search</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="authGate" hidden>
+  <div class="auth-card">
+    <img class="auth-logo" src="assets/logo.jpg" alt="One Shot Browser">
+    <h2>One Shot Browser</h2>
+    <p class="auth-note">ဝင်ဖို့ owner ရဲ့ လက်ခံ လိုသည် — approval မရှိရင် ဝင်မရပါ။ Client-side only — server-grade လုံခြုံရေး မဟုတ်ပါ။</p>
+
+    <div id="setupBox" hidden>
+      <h3>Owner အကောင့် စတင်မယ် (ပထမဆုံး တစ်ခါ)</h3>
+      <input id="setupUser" type="text" autocomplete="off" placeholder="Owner username">
+      <input id="setupPass" type="password" autocomplete="new-password" placeholder="Owner password (အနည်းဆုံး ၄ လုံး)">
+      <input id="setupPass2" type="password" autocomplete="new-password" placeholder="Password ထပ်ရိုက်ပါ">
+      <button id="setupBtn" type="button" class="btn-token">Owner အကောင့် ထားမယ်</button>
+      <div id="setupMsg" class="auth-msg"></div>
+      <p class="token-note">Password ကို SHA-256 hash အဖြစ်ပဲ ဖုန်းထဲမှာ (localStorage) သိမ်းတယ် — Muse လည်း မသိဘူး။</p>
+    </div>
+
+    <div id="loginBox" hidden>
+      <h3>ဝင်မယ်</h3>
+      <input id="loginUser" type="text" autocomplete="username" placeholder="Username">
+      <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+      <button id="loginBtn" type="button" class="btn-token">ဝင်မယ်</button>
+      <div id="loginMsg" class="auth-msg"></div>
+      <div class="auth-links">
+        <a href="#" id="showRequest">အကောင့် တောင်းမယ်</a> •
+        <a href="#" id="showForgot">Forget password</a> •
+        <a href="#" id="showOtp">OTP ယူမယ် (Check)</a>
+      </div>
+    </div>
+
+    <div id="requestBox" hidden>
+      <h3>အကောင့် တောင်းမယ်</h3>
+      <p class="token-note">နာမည် + username + password ဖြည့်ပါ — တောင်းဆိုမှု owner ဆီ ရောက်မယ်။ Owner လက်ခံမှ ဝင်လို့ရမယ်။ အင်တာနက် မရှိရင် တောင်းဆိုမှု ဒီစက်မှာ စောင့်နေပြီး online ဖြစ်မှ owner ဆီ ရောက်မယ်။</p>
+      <input id="reqName" type="text" autocomplete="off" placeholder="နာမည်">
+      <input id="reqUser" type="text" autocomplete="off" placeholder="Username">
+      <input id="reqPass" type="password" autocomplete="new-password" placeholder="Password (အနည်းဆုံး ၄ လုံး)">
+      <button id="reqBtn" type="button" class="btn-token">တောင်းဆိုမှု ပို့မယ်</button>
+      <div id="reqMsg" class="auth-msg"></div>
+      <div class="auth-links"><a href="#" id="backToLogin">Login ပြန်သွားမယ်</a></div>
+    </div>
+
+    <div id="forgotBox" hidden>
+      <h3>Forget password</h3>
+      <p class="token-note">Username ရိုက်ပါ — Reset တောင်းဆိုမှု owner ဆီ ရောက်မယ်။ Owner လက်ခံမှ one-time password ရမယ်။ တောင်းဆိုမှုက password ကို မပြောင်းသေးဘူး။</p>
+      <input id="forgotUser" type="text" autocomplete="username" placeholder="Username">
+      <button id="forgotBtn" type="button" class="btn-token">Reset တောင်းမယ်</button>
+      <div id="forgotMsg" class="auth-msg"></div>
+      <div class="auth-links"><a href="#" id="backToLogin2">Login ပြန်သွားမယ်</a></div>
+    </div>
+
+    <div id="otpBox" hidden>
+      <h3>One-time password ယူမယ်</h3>
+      <p class="token-note">Owner လက်ခံပြီးတဲ့ reset အတွက် password ကို တစ်ခါပဲ ပြတယ် — ၁၅ မိနစ် အတွင်း တစ်ခါသုံး။</p>
+      <input id="otpUser" type="text" autocomplete="username" placeholder="Username">
+      <button id="otpBtn" type="button" class="btn-token">Check / ယူမယ်</button>
+      <div id="otpOut" class="token-code"></div>
+      <div id="otpMsg" class="auth-msg"></div>
+      <div class="auth-links"><a href="#" id="backToLogin3">Login ပြန်သွားမယ်</a></div>
+    </div>
+
+    <div id="forceBox" hidden>
+      <h3>Password အသစ် ထားရမယ်</h3>
+      <p class="token-note">One-time password နဲ့ ဝင်ပြီ — ဆက်မသွားခင် password အသစ် ချက်ချင်း ထားရမယ်။</p>
+      <input id="forcePass" type="password" autocomplete="new-password" placeholder="Password အသစ် (အနည်းဆုံး ၄ လုံး)">
+      <input id="forcePass2" type="password" autocomplete="new-password" placeholder="Password အသစ် ထပ်ရိုက်ပါ">
+      <button id="forceBtn" type="button" class="btn-token">Password အသစ် ထားမယ်</button>
+      <div id="forceMsg" class="auth-msg"></div>
+    </div>
+  </div>
+</div>
+<header class="gh-header">
+  <div class="wrap header-inner">
+    <img class="header-logo" src="assets/logo.jpg" alt="One Shot Browser logo">
+    <span class="header-name">One Shot Browser</span>
+    <span class="badge">v1.0.0</span>
+    <nav class="header-nav">
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="#privacy">Privacy</a>
+      <span id="whoami" class="whoami"></span>
+      <button id="logoutBtn" type="button" class="btn-logout">ထွက်မယ်</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <img class="hero-logo" src="assets/logo.jpg" alt="One Shot Browser — official logo">
+    <h1>One Shot Browser</h1>
+    <p class="tagline">ရှာပါ — ဖွင့်ပါ — တစ်ချက်တည်း</p>
+    <p class="sub">Chrome လို Browser + Google လို Search — ပုံစံတူ၊ နာမည် နဲ့ အရောင် နည်းနည်း ကွဲတဲ့ ကိုယ်ပိုင် browser။ Android ဖုန်းအတွက်၊ အကောင့် မလို၊ အခမဲ့။</p>
+    <div class="hero-actions" id="download">
+      <a class="btn-download" href="OneShotBrowser.apk" download>Download APK — v1.0.0</a>
+      <span class="dl-note">APK ကို GitHub release မှာ ထည့်ပေးမည် — အခု link က release တင်ပြီးမှ အလုပ်လုပ်မည်။ Android 5.0+ ရသည်။</span>
+    </div>
+  </section>
+
+  <section class="readme" id="adminPanel" hidden>
+    <h2>Owner Admin</h2>
+    <p class="token-note">Owner ပဲ မြင်ရတယ်။ Approval မရှိရင် ဘယ်သူမှ ဝင်မရဘူး — Pending / Rejected / Suspended / Deleted = ဝင်ခွင့် မရှိပါ (ဖွင့်တိုင်း ပြန်စစ်တယ်)။ Delete လုပ်ရင် အကောင့် အပြီးပျက်ပြီး session လည်း ချက်ချင်း ပျက်တယ်။ အင်တာနက် မရှိရင် ဒီစက်မှာ လုပ်ထားတာ local သာ — online ဖြစ်မှ GitHub file sync နဲ့ တခြား device ဆီ ရောက်မယ်။</p>
+    <h3>Pending Requests — လက်ခံစောင့်နေတာ</h3>
+    <div id="adminPending"></div>
+    <h3>အကောင့်များ</h3>
+    <div id="adminAccounts"></div>
+    <h3>Reset Requests — password မေ့တာ</h3>
+    <div id="adminResets"></div>
+    <h3>Sync — GitHub file (online မှ)</h3>
+    <p class="token-note">တောင်းဆိုမှု + လက်ခံမှုတွေကို device အချင်းချင်း ဝေမျှဖို့ GitHub repo file သုံးတယ် (AiTrain ပုံစံ)။ Token က Settings မှာ သိမ်းထားတဲ့ GitHub token ပဲ — chat ထဲ ဘယ်တော့မှ မပို့ပါနဲ့။</p>
+    <div class="gh-box">
+      <input id="syncOwner" type="text" autocomplete="off" placeholder="GitHub owner (username)">
+      <input id="syncRepo" type="text" autocomplete="off" placeholder="Repo name">
+      <input id="syncPath" type="text" autocomplete="off" placeholder="File path (oneshot-accounts.json)">
+      <input id="syncBranch" type="text" autocomplete="off" placeholder="Branch (main)">
+    </div>
+    <div class="token-actions">
+      <button id="syncSave" type="button" class="btn-token">Sync setting သိမ်းမယ်</button>
+      <button id="syncNowBtn" type="button" class="btn-token">Sync now</button>
+    </div>
+    <div id="syncState" class="token-meta"></div>
+  </section>
+
+  <section class="repo-card">
+    <div class="repo-head">
+      <span class="repo-icon">📁</span>
+      <span class="repo-path"><strong>parami</strong> / <strong>parami-browser</strong></span>
+      <span class="badge-public">Public</span>
+    </div>
+    <p class="repo-desc">One Shot Browser — Chrome-like browser + Google-like search for Android. Real WebView engine, tabs, incognito, history, bookmarks, downloads. Data stays on the phone only.</p>
+    <div class="repo-meta">
+      <span><span class="dot dot-java"></span> Java</span>
+      <span><span class="dot dot-web"></span> HTML / CSS / JS</span>
+      <span>Android 5.0+</span>
+      <span>License: ကိုယ်ပိုင်</span>
+    </div>
+    <ul class="file-list">
+      <li><span class="file-ic">📁</span> android/ <span class="file-note">— MainActivity + WebView shell</span></li>
+      <li><span class="file-ic">📁</span> android/assets/ <span class="file-note">— home.html / home.js / logo.jpg</span></li>
+      <li><span class="file-ic">📁</span> tests/ <span class="file-note">— run_tests.py (JVM + node + static checks)</span></li>
+      <li><span class="file-ic">📄</span> README.md</li>
+      <li><span class="file-ic">📄</span> OneShotBrowser.apk <span class="file-note">— v1.0.0, signed</span></li>
+    </ul>
+  </section>
+
+  <section class="readme" id="features">
+    <h2>Features</h2>
+    <ul>
+      <li><strong>Browser + Search နှစ်မျိုးလုံး</strong> — လိပ်စာ ရိုက်ရင် site ဖွင့်တယ်၊ စကားလုံး ရိုက်ရင် ရှာတယ် (Google / Bing / DuckDuckGo ရွေးလို့ရ)</li>
+      <li><strong>Google-like ပင်မစာမျက်နှာ</strong> — One Shot logo, အလယ်မှာ search box, အသံဖြင့် ရှာမယ်၊ QR ဖတ်မယ်</li>
+      <li><strong>Pinned shortcut: GitHub</strong> — ပင်မမှာ အမြဲ ပထမ၊ Pin ထားပြီးသား (github.com ကို ဖွင့်တယ်)</li>
+      <li><strong>Tabs</strong> — တဘ် အများကြီး၊ တဘ် switcher, Incognito တဘ် (history မသိမ်း)</li>
+      <li><strong>History / Bookmarks / Downloads / နောက်မှ ဖတ်မယ်</strong> — ဖုန်းထဲမှာပဲ သိမ်း၊ အစစ် data သာ</li>
+      <li><strong>Live suggestions</strong> — DuckDuckGo suggest API (အခမဲ့, key မလို); မရရင် မပြဘူး — အတု မပြဘူး</li>
+      <li><strong>Desktop site, Dark mode, စာလုံး အရွယ်အစား, ပုံများ ပိတ်ခြင်း, Find in page, Share, Translate, Add to Home</strong></li>
+      <li><strong>အခြေခံ ad-block</strong> — host list သာ ပိတ်သည် (အပြည့်အဝ ad-blocker မဟုတ်ပါ)</li>
+      <li><strong>QR scan</strong> — ကင်မရာ ဓာတ်ပုံ (သို့) ပုံရွေးပြီး QR ကို ဖတ်, URL ဆို ဖွင့်ပေးတယ်</li>
+    </ul>
+
+    <h2 id="token">Token ထုတ်မယ်</h2>
+    <p>Website တစ်ခု ဆောက်ခိုင်းချင်တဲ့အခါ ဒီ token ကို ကူးပြီး Muse ကို chat မှာ paste လုပ်ပါ — Muse က တောင်းဆိုမှုကို ဒီ offline site နဲ့ တိုက်ဆိုင်စစ်လို့ရတဲ့ <strong>job ticket</strong> သက်သက်ပါ။ <strong>ဒါက login password မဟုတ်ဘူး၊ GitHub credential လည်း မဟုတ်ဘူး။</strong></p>
+    <div id="tokenCurrent"></div>
+    <div class="token-actions">
+      <button id="tokenGen" type="button" class="btn-token">Token ထုတ်မယ်</button>
+      <button id="tokenCopy" type="button" class="btn-token">Copy</button>
+      <button id="tokenUsed" type="button" class="btn-token">သုံးပြီးပြီ</button>
+      <button id="tokenRevoke" type="button" class="btn-token danger">Revoke</button>
+    </div>
+    <p class="token-note">Token က ဖုန်းထဲမှာပဲ (localStorage) သိမ်းတယ် — 24 နာရီ သက်တမ်း။ Active token တစ်ချိန်မှာ တစ်ခု တည်းသာ; အသစ် ထုတ်လိုက်ရင် အဟောင်း auto-revoke ဖြစ်တယ်။ Site ဖိုင် ထဲမှာ token တစ်ခုမှ ထည့်မထားဘူး။</p>
+    <h3>Token မှတ်တမ်း</h3>
+    <div id="tokenHistory"></div>
+
+    <h2>Settings — GitHub Token (ဒီနေရာမှာပဲ)</h2>
+    <p class="token-note"><strong>သတိ:</strong> GitHub token လိုအပ်တဲ့ publishing အတွက် token ကို <strong>ဒီ Settings box ထဲမှာပဲ</strong> ရိုက်ထည့်ပါ — chat ထဲ ဘယ်တော့မှ မပို့ပါနဲ့၊ အပေါ်က Token box ထဲလည်း မထည့်ပါနဲ့။ ဒီမှာ ရိုက်ထားတာ ဖုန်းထဲမှာပဲ (localStorage) သိမ်းတယ်၊ မျက်နှာပြင်ပေါ် ပြန်မပြဘူး (ဖုံးထားတယ်)။</p>
+    <div class="gh-box">
+      <input id="ghTokenInput" type="password" autocomplete="off" placeholder="GitHub Personal Access Token (လိုအပ်မှ)">
+      <button id="ghTokenSave" type="button" class="btn-token">သိမ်းမယ်</button>
+      <button id="ghTokenClear" type="button" class="btn-token danger">ဖျက်မယ်</button>
+    </div>
+    <div id="ghTokenState" class="token-meta"></div>
+
+    <h2>Install လုပ်စရာ မလို — Add to Home Screen</h2>
+    <p>ဒီ site က PWA ဖြစ်တယ်။ APK install မလုပ်ဘဲ ဖုန်း Home Screen မှာ app လို ထားလို့ရတယ် — Chrome ဖွင့် → ⋮ menu → <strong>Add to Home screen</strong> → Home Screen က One Shot icon ကို နှိပ်ရင် app လို တစ်ကိုယ်တည်း (standalone) ဖွင့်တယ်၊ အင်တာနက် မရှိလည်း ဖွင့်တယ် (Service Worker က သိမ်းထားတယ်)။</p>
+
+    <h2 id="privacy">Privacy — ဒေတာ ဖုန်းထဲမှာပဲ</h2>
+    <ul>
+      <li>အကောင့် မလို၊ ဆာဗာ မရှိ၊ sync မရှိ။</li>
+      <li>History / Bookmark / Download အားလုံး ဖုန်းထဲမှာပဲ သိမ်းသည်။</li>
+      <li>ရှာဖွေမှုက Google / Bing / DuckDuckGo ရဲ့ web ရလဒ်ကို သုံးသည် — ကိုယ်ပိုင် search index မရှိ။</li>
+    </ul>
+
+    <h2>ရိုးသားစွာ ပြောထားတာများ (Honest limits)</h2>
+    <ul>
+      <li>Chrome sync, အကောင့်, password manager မပါ။</li>
+      <li>Incognito တွင် history မသိမ်းသော်လည်း WebView cookie သိုလှောင်မှု တစ်ခု တည်းဖြစ်သောကြောင့် cookie ခွဲခြားသိုလှောင်မှု မရှိပါ။</li>
+      <li>Ad-block က အခြေခံ host list သာဖြစ်သည်။</li>
+      <li>Speed boost / VPN မပါ — မရှိတာကို မရှိဘူးလို့ ပြောသည်။</li>
+    </ul>
+
+    <h2>ဖုန်းမှာ စမ်းနည်း</h2>
+    <ol>
+      <li>App ဖွင့် → One Shot logo + search box ပါတဲ့ ပင်မ ပေါ်ရမယ်</li>
+      <li>GitHub (Pin ထားတဲ့ ပထမ shortcut) နှိပ် → github.com ဖွင့်ရမယ်</li>
+      <li>စကားလုံး ရှာမယ် → Google ရလဒ် ပေါ်ရမယ်</li>
+      <li>Site တစ်ခု ဖွင့် → တဘ်အသစ် ဖွင့် → Bookmark သိမ်း → History မှာ ပေါ်ရမယ်</li>
+    </ol>
+  </section>
+
+  <footer class="site-footer">
+    One Shot Browser v1.0.0 — Parami • အခမဲ့ • အကောင့် မလို
+  </footer>
+</main>
+<script src="site.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
