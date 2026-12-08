@@ -34,6 +34,12 @@ a:hover { text-decoration: underline; }
 .tagline { font-size: 18px; color: #7d8590; margin: 0; }
 .sub { max-width: 620px; margin: 14px auto 0; color: #b7bdc8; }
 .hero-actions { margin-top: 26px; }
+.btn-browser {
+  display: inline-block;
+  background: #e5382a; color: #fff; font-weight: 600; font-size: 16px;
+  border-radius: 8px; padding: 12px 26px; margin-right: 10px;
+}
+.btn-browser:hover { background: #f04438; text-decoration: none; }
 .btn-download {
   display: inline-block;
   background: #238636; color: #fff; font-weight: 600; font-size: 16px;
@@ -126,6 +132,7 @@ a:hover { text-decoration: underline; }
   padding: 11px 12px; font-size: 15px; margin: 10px 0;
 }
 .auth-card .btn-token { width: 100%; margin-top: 6px; }
+.btn-close { background: transparent !important; margin-top: 18px !important; }
 .auth-msg { color: #ffb3b3; font-size: 14px; min-height: 20px; margin-top: 8px; }
 .auth-links { margin-top: 16px; font-size: 14px; }
 .auth-links a { margin: 0 4px; }
