@@ -1,8 +1,15 @@
 /* One Shot Browser site — Login + owner approval (REQUEST flow, NO codes).
    Pattern: same as the proven AiTrain site / Parami Chat Admin behaviour.
-   - First visit: the OWNER sets his owner username + password. Only a
-     SHA-256 hash is stored in localStorage. Muse never sees the password.
-     Client-side only — NOT server-grade, stated honestly on the page.
+   PUBLIC SITE (2026-12-08): the page NEVER locks on load — anyone can
+   open the site and use it (browser, download) with no login. The
+   #authGate overlay appears ONLY when the user opens Owner Admin on
+   purpose (header "Owner" link), or when a session is mid force-change
+   (OTP login must set a new password). #adminPanel stays owner-only.
+   Existing owner data in localStorage is untouched by this change.
+   - First visit (Owner link): the OWNER sets his owner username +
+     password. Only a SHA-256 hash is stored in localStorage. Muse
+     never sees the password. Client-side only — NOT server-grade,
+     stated honestly on the page.
    - A new person opens an account from THEIR side: name + username +
      password -> a REQUEST (status pending). It appears in the owner's
      Admin -> Pending Requests. NO code is issued for login.
@@ -442,26 +449,46 @@
     if (admin) admin.hidden = (session.role !== 'owner');
     renderAdmin();
   }
+  /* Public site (2026-12-08): the page NEVER locks on load — the gate
+     only appears when the user opens Owner Admin on purpose, or when
+     a session is mid force-change (OTP login must set a new password).
+     lock() only signs out and hides the admin UI; it never shows
+     the gate. Existing owner data in localStorage is untouched. */
   function lock(msg) {
     clearSession();
-    document.body.classList.add('locked');
+    document.body.classList.remove('locked');
     var gate = $('authGate');
-    if (gate) gate.hidden = false;
-    if (!getOwner()) showBox('setupBox');
-    else showBox('loginBox');
-    if (msg) setMsg($('loginMsg'), msg);
+    if (gate) gate.hidden = true;
     var admin = $('adminPanel');
     if (admin) admin.hidden = true;
+    var who = $('whoami');
+    if (who) who.textContent = '';
+    if (msg) setMsg($('loginMsg'), msg);
+  }
+  function showGate() {
+    // Shown only on demand (Owner link): setup if no owner yet,
+    // login if an owner exists. Never called on page load.
+    var gate = $('authGate');
+    if (!gate) return;
+    if (!getOwner()) showBox('setupBox');
+    else showBox('loginBox');
+    gate.hidden = false;
+  }
+  function refreshHeader() {
+    // Whoami + Admin follow the session only; the public page stays open.
+    var s = validSession();
+    var who = $('whoami');
+    if (who) who.textContent = s ? 'ဝင်ထားသည်: ' + s.u + (s.role === 'owner' ? ' (Owner)' : '') : '';
+    var admin = $('adminPanel');
+    if (admin) admin.hidden = !(s && s.role === 'owner');
+    if (s && s.role === 'owner') renderAdmin();
   }
   function revalidate() {
-    // Checked on EVERY open + while open: revoked/deleted = locked out now.
+    // Re-checked while open: a revoked/deleted session loses the
+    // admin UI, but the public page NEVER locks (no gate on re-check).
     var s = validSession();
-    if (!s) {
-      var gate = $('authGate');
-      if (gate && gate.hidden) lock('ဝင်ခွင့် မရှိတော့ပါ');
-      return false;
-    }
-    return true;
+    refreshHeader();
+    return !!s;
   }
   function renderAdmin() {
     var s = validSession();
@@ -629,6 +656,23 @@
     link('backToLogin3', 'loginBox');
     var logoutBtn = $('logoutBtn');
     if (logoutBtn) logoutBtn.addEventListener('click', function () { lock(''); });
+    var ownerLink = $('ownerLink');
+    if (ownerLink) ownerLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      var s = validSession();
+      if (s && s.role === 'owner') {
+        // Already signed in as owner: jump to the admin panel.
+        var admin = $('adminPanel');
+        if (admin) { admin.hidden = false; renderAdmin(); admin.scrollIntoView(); }
+        return;
+      }
+      showGate();
+    });
+    var gateClose = $('gateClose');
+    if (gateClose) gateClose.addEventListener('click', function () {
+      var gate = $('authGate');
+      if (gate) gate.hidden = true;
+    });
     var syncSave = $('syncSave');
     if (syncSave) syncSave.addEventListener('click', function () {
       save(SYNC_KEY, { owner: ($('syncOwner') || {}).value.trim(), repo: ($('syncRepo') || {}).value.trim(),
@@ -641,27 +685,20 @@
       syncNow($('syncState')).then(function () { renderAdmin(); revalidate(); });
     });
 
-    // Gate on load + re-check while open (revoke/delete = locked out now).
-    if (!getOwner()) {
-      document.body.classList.add('locked');
-      var g0 = $('authGate');
-      if (g0) g0.hidden = false;
-      showBox('setupBox');
+    // Public site: NEVER gate on load. Header/admin follow the
+    // session; the gate stays hidden unless the user opens Owner.
+    // One exception: a session mid force-change (OTP login) must
+    // finish setting a new password, so the gate shows forceBox.
+    var s0 = validSession();
+    if (s0 && s0.forceChange) {
+      document.body.classList.remove('locked');
+      var g1 = $('authGate');
+      if (g1) g1.hidden = false;
+      showBox('forceBox');
+    } else if (s0) {
+      unlock(s0);
     } else {
-      var s = validSession();
-      if (s && s.forceChange) {
-        document.body.classList.remove('locked');
-        var g1 = $('authGate');
-        if (g1) g1.hidden = false;
-        showBox('forceBox');
-      } else if (s) {
-        unlock(s);
-      } else {
-        document.body.classList.add('locked');
-        var g2 = $('authGate');
-        if (g2) g2.hidden = false;
-        showBox('loginBox');
-      }
+      refreshHeader();
     }
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) revalidate();
