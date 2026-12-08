@@ -61,10 +61,13 @@ def main():
                         '<body>\n<!-- Offline single-file export: no network needed. '
                         'Service Worker is not used from file:// — this file is '
                         'self-contained instead. -->\n', 1)
-    # Safety net: no external references may survive.
-    external = re.findall(r'(?:src|href)\s*=\s*"https?://[^"]*"', html)
+# Safety net: no external LOADED resources may survive (src=, link
+    # href=). Plain anchor hrefs (e.g. the GitHub release download
+    # link) are fine — the page never fetches them on load.
+    external = re.findall(r'src\s*=\s*"https?://[^"]*"', html)
+    external += re.findall(r'<link[^>]*href\s*=\s*"https?://[^"]*"', html)
     if external:
-        print('ERROR: external references left in single file:', external)
+        print('ERROR: external loaded references left in single file:', external)
         sys.exit(1)
 
     out = os.path.join(HERE, 'OneShotBrowser-offline.html')
