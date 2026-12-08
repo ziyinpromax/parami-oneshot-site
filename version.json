@@ -1,7 +1,1 @@
-{
-  "versionCode": 15,
-  "versionName": "1.2.2",
-  "apkUrl": "https://ziyinpromax.github.io/parami-oneshot-site/OneShotBrowser.apk",
-  "size": 47371327,
-  "sha256": "a5611325155960df73444caed83f491ff5e5800c5795ed12870cb361741ca7da"
-}
+{"apkUrl":"https://github.com/ziyinpromax/parami-oneshot-site/releases/download/v1.2.5/OneShotBrowser-v1.2.5.apk","sha256":"c64b4fa555430da8e6be769697e5487d5f8814ccdc36dab99a5ad4e7e889a448","size":47371325,"versionCode":18,"versionName":"1.2.5"}
