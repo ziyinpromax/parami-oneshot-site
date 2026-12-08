@@ -4,13 +4,16 @@
    NOTE: Service Workers do NOT run from file:// URLs. Opening the site
    as a local file offline is covered by the single-file export
    (OneShotBrowser-offline.html), not by this worker. */
-var CACHE = 'oneshot-browser-site-v1';
+var CACHE = 'oneshot-browser-site-v2';
 var FILES = [
   './',
   './index.html',
+  './browser.html',
   './style.css',
+  './browser.css',
   './site.js',
   './auth.js',
+  './browser.js',
   './manifest.webmanifest',
   './assets/logo.jpg',
   './assets/icon-192.png',
